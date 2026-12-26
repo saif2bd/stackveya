@@ -1,0 +1,26 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+// With src/app, Proxy must live at src/proxy.ts for Next.js 16 to invoke it.
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return response;
+
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  await supabase.auth.getClaims();
+  return response;
+}
+
+// Lesson media (/media/lessons/…) skips the session refresh: video seeking sends many range requests.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|media/lessons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|vtt)$).*)"] };

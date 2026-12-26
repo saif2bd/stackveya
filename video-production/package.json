@@ -1,0 +1,8 @@
+{
+  "name": "stackveya-video-production",
+  "private": true,
+  "type": "module",
+  "description": "Renders StackVeya Original lessons. Optional extra packages used only by lesson code examples.",
+  "scripts": { "render": "node render.mjs", "upload": "node upload.mjs" },
+  "dependencies": { "express": "^5.1.0" }
+}

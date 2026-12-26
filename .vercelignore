@@ -1,0 +1,6 @@
+# Rendered lesson media is hosted in Supabase Storage / R2, never deployed with the app.
+video-production/out/
+video-production/.cache/
+video-production/node_modules/
+video-production/.voice/
+media/
