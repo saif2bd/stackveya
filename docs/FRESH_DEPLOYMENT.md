@@ -63,9 +63,16 @@ In the new project's SQL Editor, run each file once, in this exact order:
 7. `supabase/migrations/0007_workspace_artifacts.sql`
 8. `supabase/migrations/0008_premium_platform.sql`
 9. `supabase/migrations/0009_original_video_lessons.sql`
-9. `supabase/seed/seed.sql`
+10. `supabase/migrations/0010_explicit_grants.sql`
+11. `supabase/migrations/0011_profile_privacy.sql`
+12. `supabase/migrations/0012_stack_review_guard.sql`
+13. `supabase/migrations/0013_protect_submissions.sql`
+14. `supabase/migrations/0014_evidence_cleanup.sql`
+15. `supabase/migrations/0015_fixed_rate_limits.sql`
+16. `supabase/migrations/0016_evidence_file_types.sql`
+17. `supabase/seed/seed.sql`
 
-This is a genuinely empty project, so all eight migrations are required. Do not run this fresh-project sequence against the previous production database.
+This is a genuinely empty project, so all sixteen migrations are required. Do not run this fresh-project sequence against the previous production database.
 
 In Authentication settings:
 
@@ -74,7 +81,7 @@ In Authentication settings:
 - Confirm email: OFF only for the first controlled smoke test. Before inviting real students, configure custom SMTP and turn email confirmation back ON.
 - Anonymous sign-ins: OFF.
 
-In Storage, verify that `pbl-evidence` exists and is private.
+In Storage, verify that `pbl-evidence` and `lesson-media` exist and are private.
 
 ## 4. Create a new Vercel project
 

@@ -27,7 +27,14 @@ In the SQL Editor, run each file once, in this order:
 7. `supabase/migrations/0007_workspace_artifacts.sql` — `workspace_artifacts`: work saved from the Developer Workspace (code, diagrams, requirements, API collections, documents, Git practice, prompts, deployment plans, SQL queries), owner-only with read-only access for the student's class lecturer.
 8. `supabase/migrations/0008_premium_platform.sql` — Testing Studio and UI/UX Studio saved work, saved resources (bookmarks), rate limiting, admin user directory and role administration (audited), class analytics for lecturers.
 9. `supabase/migrations/0009_original_video_lessons.sql` — StackVeya Original video lessons: `lesson_videos` (metadata, captions, QA, publish gate), `lesson_video_progress` (resume + completion), and the private `lesson-media` Storage bucket with admin-only uploads. See `docs/VIDEO_PRODUCTION.md`.
-9. `supabase/seed/seed.sql` — seven modules, 14 lessons, seven quizzes and one starter template (idempotent).
+10. `supabase/migrations/0010_explicit_grants.sql` — exact table permissions; required on new Supabase projects, which grant none automatically.
+11. `supabase/migrations/0011_profile_privacy.sql` — each user reads only their own profile.
+12. `supabase/migrations/0012_stack_review_guard.sql` — students cannot write the lecturer's stack review.
+13. `supabase/migrations/0013_protect_submissions.sql` — classes and assignments with student work cannot be deleted.
+14. `supabase/migrations/0014_evidence_cleanup.sql` — owners can remove their files after deleting a project.
+15. `supabase/migrations/0015_fixed_rate_limits.sql` — the database, not the caller, sets rate limits; removes unused default permissions.
+16. `supabase/migrations/0016_evidence_file_types.sql` — evidence files must have an allowed file name.
+17. `supabase/seed/seed.sql` — seven modules, 14 lessons, seven quizzes and one starter template (idempotent).
 
 ### 2B. Existing project (upgrade)
 
@@ -44,6 +51,7 @@ In the SQL Editor, run each file once, in this order:
      to_regclass('public.lesson_videos')       is not null as has_0009;
    ```
 3. Apply **only** the migrations after the last `true`, in order. For a database already on 0008, apply only `0009_original_video_lessons.sql`. For a database already on 0007, apply 0008 then 0009; on 0006, apply 0007 then 0008; on 0005, apply 0006, 0007 and 0008.
+   Then apply 0010 to 0016 in order. They create no tables, so the query above cannot detect them: check Database → Migrations, or your own notes, before running them.
 4. Do not rerun `seed.sql` unless you want its published content refreshed (it is written to be idempotent, but review it first).
 5. 0008 is forward-only and additive: it widens the `workspace_artifacts` tool check (two new values), creates `saved_resources` and `rate_limit_events`, and adds security-definer functions `consume_rate_limit`, `admin_list_users`, `admin_set_role` and `cohort_analytics`. It deletes and rewrites nothing.
 5a. 0007 is forward-only and additive: it creates one new table, its indexes, RLS policies, column grants and a per-project limit trigger. It touches no existing table or row.
@@ -51,6 +59,7 @@ In the SQL Editor, run each file once, in this order:
 
 ### What was verified, and what was not
 
+* Verified (27 December 2026): migrations 0001–0016 and the seed are applied to a real Supabase project (PostgreSQL 17). Migrations 0001–0016 pass 538 local checks (269 each with and without automatic grants).
 * Verified (23 December 2026): migrations 0001–0009 apply cleanly to PostgreSQL 16; the permission suites pass 149/149, including 34 scenarios for 0009 (`supabase/tests/0010_video_lessons_scenarios.sql`: admin-only create/upload, QA derived from checks, publish blocked without media/review/passing QA, WebVTT and path validation, visitors see only published lessons and their media, drafts private, progress cannot be faked by jumping to the end, completion mirrored into the lesson checklist, progress isolation, archive/delete rules, audit events).
 * Verified (22 December 2026): migrations 0001–0008 apply cleanly to PostgreSQL 16; the permission suites pass 115/115, including 27 scenarios for 0008 (`supabase/tests/0009_premium_scenarios.sql`).
 * Verified (20 December 2026): migrations 0001–0007 apply cleanly, in order, to PostgreSQL 16 with the local auth/storage stub; the permission suites pass 88/88, including 21 `workspace_artifacts` scenarios (`supabase/tests/0008_workspace_artifacts_scenarios.sql`: owner save/update, ownership cannot change, invalid tool/milestone/content/size rejected, cross-student isolation, lecturer read-only, other lecturers and anonymous users denied, 200-item limit, owner delete).

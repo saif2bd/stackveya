@@ -66,7 +66,7 @@ export async function saveQuiz(formData: FormData) {
 export async function saveQuestion(formData: FormData) {
   const { supabase } = await requireAdmin();
   const parsed = z.object({ quiz_id: id, question: z.string().trim().min(8).max(1000),
-    options: z.string().trim().min(5).max(2000), correct_option: z.coerce.number<number>().int().min(0).max(9),
+    options: z.string().trim().min(5).max(2000), correct_option: z.string().trim().regex(/^\d$/).transform(Number), // never let a blank become choice 0
     explanation: z.string().trim().min(5).max(1000), position: z.coerce.number<number>().int().min(1).max(30),
   }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) back("Check the question, choices, answer index and explanation.");
@@ -80,9 +80,9 @@ export async function saveQuestion(formData: FormData) {
     ? supabase.from("quiz_questions").update({ ...fields, options: choiceList }).eq("id", String(oldId))
     : supabase.from("quiz_questions").insert({ ...fields, options: choiceList });
   const { error } = await query;
-  if (error) back("Could not add question. Ensure its position is unique in this quiz.");
+  if (error) back("Could not save question. Ensure its position is unique in this quiz.");
   revalidatePath("/admin");
-  back("Question added.", "message");
+  back("Question saved.", "message");
 }
 
 export async function saveTemplate(formData: FormData) {

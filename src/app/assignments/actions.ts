@@ -29,11 +29,12 @@ export async function saveSubmission(formData: FormData) {
     if (error) back("error", "Could not save. You may not be assigned to this activity.");
   } else {
     if (!["draft", "returned"].includes(existing.status)) back("error", "This work has already been submitted.");
-    const resubmitting = existing.status === "returned" && submit;
+    // Editing returned work starts the next attempt, whether it is submitted now or saved as a draft first.
+    const nextAttempt = existing.status === "returned";
     const { error } = await supabase.from("assignment_submissions").update({
       response_text, links, updated_at: now,
       status: submit ? "submitted" : "draft",
-      submitted_at: submit ? now : null, attempt: resubmitting ? existing.attempt + 1 : existing.attempt,
+      submitted_at: submit ? now : null, attempt: nextAttempt ? existing.attempt + 1 : existing.attempt,
     }).eq("id", existing.id).eq("student_id", user.id);
     if (error) back("error", "Could not save your work.");
   }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { EVIDENCE_BUCKET } from "@/lib/evidence";
 import { makeBrief, makeRoadmap, projectSchema } from "@/lib/learning";
 
 export type ProjectFormState = { error?: string };
@@ -59,8 +60,18 @@ export async function deleteProject(formData: FormData) {
   if (!/^[a-f\d-]{36}$/i.test(projectId) || formData.get("confirm") !== "delete") {
     redirect(projectUrl(projectId, "Type delete to confirm."));
   }
+  // Deleting the project also deletes its file records, so note the stored files first.
+  const { data: files, error: filesError } = await supabase.from("evidence_files").select("storage_path").eq("project_id", projectId).eq("owner_id", user.id);
+  if (filesError) redirect(projectUrl(projectId, "Could not delete this project. Please try again."));
   const { error } = await supabase.from("projects").delete().eq("id", projectId).eq("user_id", user.id);
   if (error) redirect(projectUrl(projectId, "Could not delete this project."));
+  const paths = (files ?? []).map(f => f.storage_path as string);
+  let removed = 0;
+  for (let i = 0; i < paths.length; i += 100) {
+    const { data } = await supabase.storage.from(EVIDENCE_BUCKET).remove(paths.slice(i, i + 100));
+    removed += data?.length ?? 0;
+  }
+  if (removed < paths.length) console.error("[StackVeya projects] stored files left after deleting a project", { projectId, left: paths.length - removed });
   revalidatePath("/dashboard");
   redirect("/dashboard?message=Project%20deleted");
 }
@@ -94,9 +105,10 @@ export async function saveBriefRevision(_previous: ProjectFormState, formData: F
     generation_source: "manual", approved_at: new Date().toISOString(),
   });
   if (error) return { error: "Could not save this revision. Reload and try again." };
-  await supabase.from("projects").update({ name: parsed.data.name, website_type: parsed.data.website_type, updated_at: new Date().toISOString() })
+  const { error: projectError } = await supabase.from("projects").update({ name: parsed.data.name, website_type: parsed.data.website_type, updated_at: new Date().toISOString() })
     .eq("id", projectId).eq("user_id", user.id);
   revalidatePath(`/projects/${projectId}`);
   revalidatePath("/dashboard");
+  if (projectError) redirect(projectUrl(projectId, `Brief version ${version} was saved, but the project name and type were not updated. Try again.`));
   redirect(projectUrl(projectId, `Brief version ${version} saved.`, "message"));
 }

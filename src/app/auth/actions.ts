@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { trustedAppUrl } from "@/lib/app-url";
 import { createClient } from "@/lib/supabase/server";
 
 // Sign-in accepts any existing password; new passwords must be at least 10 characters
@@ -18,21 +19,9 @@ const signUpSchema = z.object({
 
 export type AuthState = { error?: string; message?: string };
 
-function trustedAppUrl() {
-  // APP_URL is the stable production origin. On Vercel Preview deployments,
-  // fall back to the deployment-specific VERCEL_URL so auth links return to
-  // the deployment that initiated sign-up. Locally use localhost.
-  const vercelOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
-  const configured = process.env.APP_URL?.trim() || vercelOrigin || "http://localhost:3000";
-  const url = new URL(configured);
-  if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
-    throw new Error("APP_URL must be your trusted application origin.");
-  }
-  if (process.env.NODE_ENV === "production" && url.protocol !== "https:") {
-    throw new Error("APP_URL must use HTTPS in production.");
-  }
-  return url.origin;
-}
+const NOT_CONFIGURED = "Accounts are not available yet: this site is not connected to its database. Please contact the administrator.";
+const BAD_APP_URL = "This site's address (APP_URL) is not set up correctly, so emails cannot be sent. Please contact the administrator.";
+const supabaseConfigured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
 function authFailureMessage(action: "sign-in" | "sign-up", error: { code?: string; status?: number }) {
   const code = error.code ?? "unknown_error";
@@ -54,6 +43,7 @@ function authFailureMessage(action: "sign-in" | "sign-up", error: { code?: strin
 export async function signIn(_previous: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = credentialsSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: "Enter a valid email address and your password." };
+  if (!supabaseConfigured()) return { error: NOT_CONFIGURED };
   const limited = await rateLimitAnonymous("sign-in", parsed.data.email);
   if (limited) return { error: limited };
   const supabase = await createClient();
@@ -68,13 +58,16 @@ export async function signIn(_previous: AuthState, formData: FormData): Promise<
 export async function signUp(_previous: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = signUpSchema.safeParse({ email: formData.get("email"), password: formData.get("password"), name: formData.get("name") });
   if (!parsed.success) return { error: "Enter your name, a valid email and a password of at least 10 characters." };
+  if (!supabaseConfigured()) return { error: NOT_CONFIGURED };
+  const appUrl = trustedAppUrl();
+  if (!appUrl) return { error: BAD_APP_URL };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { display_name: parsed.data.name },
-      emailRedirectTo: `${trustedAppUrl()}/auth/callback`,
+      emailRedirectTo: `${appUrl}/auth/callback`,
     },
   });
   if (error) {
@@ -111,9 +104,12 @@ export async function signOut() {
 export async function requestPasswordReset(_previous: AuthState, formData: FormData): Promise<AuthState> {
   const email = z.email().max(254).safeParse(formData.get("email"));
   if (!email.success) return { error: "Enter a valid email address." };
+  if (!supabaseConfigured()) return { error: NOT_CONFIGURED };
+  const appUrl = trustedAppUrl();
+  if (!appUrl) return { error: BAD_APP_URL };
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
-    redirectTo: `${trustedAppUrl()}/auth/callback?next=%2Freset-password`,
+    redirectTo: `${appUrl}/auth/callback?next=%2Freset-password`,
   });
   if (error) return { error: "Could not process the request right now. Try again later." };
   // Do not disclose whether an account exists for this email address.
@@ -125,6 +121,7 @@ export async function updatePassword(_previous: AuthState, formData: FormData): 
   const confirmation = formData.get("confirm_password");
   if (!password.success) return { error: "Use a new password of at least 10 characters." };
   if (password.data !== confirmation) return { error: "The passwords do not match." };
+  if (!supabaseConfigured()) return { error: NOT_CONFIGURED };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Your recovery link is expired or unavailable. Request a new password-reset email." };

@@ -4,12 +4,13 @@ import { aiConfigured } from "@/lib/ai/provider";
 
 export const dynamic = "force-dynamic";
 
-const tables = ["profiles", "projects", "stage_progress", "pbl_milestones", "ai_journal_entries", "cohorts", "assignments", "assignment_submissions", "evidence_files", "project_stacks", "video_reports"] as const;
+const tables = ["profiles", "projects", "stage_progress", "pbl_milestones", "ai_journal_entries", "cohorts", "assignments", "assignment_submissions", "evidence_files", "project_stacks", "video_reports", "workspace_artifacts", "saved_resources", "lesson_videos", "lesson_video_progress"] as const;
+const buckets = ["pbl-evidence", "lesson-media"] as const;
 
 /**
  * Health check. Never returns secret values.
  * GET /api/health            → configuration flags (public)
- * GET /api/health?deep=1     → also checks tables and the evidence bucket (signed-in admins only)
+ * GET /api/health?deep=1     → also checks tables and the storage buckets (signed-in admins only)
  */
 export async function GET(request: NextRequest) {
   const headers = { "Cache-Control": "no-store" };
@@ -32,7 +33,9 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.from(table).select("*", { count: "exact", head: true });
     results[table] = error ? "missing_or_denied" : "ok";
   }
-  const { error: bucketError } = await supabase.storage.from("pbl-evidence").list("", { limit: 1 });
-  results["storage:pbl-evidence"] = bucketError ? "missing_or_denied" : "ok";
+  for (const bucket of buckets) {
+    const { error } = await supabase.storage.from(bucket).list("", { limit: 1 });
+    results[`storage:${bucket}`] = error ? "missing_or_denied" : "ok";
+  }
   return NextResponse.json({ ...body, deep: results }, { headers });
 }

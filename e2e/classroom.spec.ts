@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 /**
  * Signed-in classroom journeys. These need a DISPOSABLE Supabase test project with
- * migrations 0001-0006 applied and these pre-created, email-confirmed accounts:
+ * migrations 0001-0016 applied and these pre-created, email-confirmed accounts:
  *   E2E_LECTURER_EMAIL / E2E_LECTURER_PASSWORD  (has the lecturer role)
  *   E2E_LECTURER2_EMAIL / E2E_LECTURER2_PASSWORD (a second lecturer)
  *   E2E_STUDENT_EMAIL / E2E_STUDENT_PASSWORD
@@ -67,7 +67,7 @@ test("student previews a Figma link and saves it as Milestone 7 evidence in one 
   const wireframes = page.locator("#wireframes");
   await wireframes.locator("details").evaluate(d => { (d as HTMLDetailsElement).open = true; });
   await wireframes.getByRole("link", { name: /Preview a Figma link and save it here/ }).click();
-  await page.waitForURL(/playground\?project=.*milestone=wireframes/);
+  await page.waitForURL(/playground\/figma\?project=.*milestone=wireframes/);
   const figmaUrl = process.env.E2E_FIGMA_URL ?? "https://www.figma.com/design/AbCdEfGhIj1234/E2E-Wireframes";
   await page.getByLabel(/Figma file, prototype or FigJam link/).fill(figmaUrl);
   await page.getByRole("button", { name: "Preview" }).click();
@@ -78,9 +78,9 @@ test("student previews a Figma link and saves it as Milestone 7 evidence in one 
   await page.getByRole("link", { name: "View it in the milestone" }).click();
   const box = page.locator("#wireframes");
   await box.locator("details").evaluate(d => { (d as HTMLDetailsElement).open = true; });
-  await expect(box.getByText("saved from the Playground")).toBeVisible();
+  await expect(box.getByText(/· saved from the Developer Workspace/)).toBeVisible();
   // Saving the same link again is refused rather than duplicated.
-  await page.goto(`/playground?project=${projectUrl.split("/").pop()}&milestone=wireframes#figma`);
+  await page.goto(`/playground/figma?project=${projectUrl.split("/").pop()}&milestone=wireframes`);
   await page.getByLabel(/Figma file, prototype or FigJam link/).fill(figmaUrl);
   await page.getByRole("button", { name: "Preview" }).click();
   await page.getByRole("button", { name: "Save link" }).click();
@@ -108,6 +108,7 @@ test("student joins, saves a draft, attaches a URL and a private file, and submi
   await page.goto("/dashboard#classes");
   await page.getByLabel("Class code").fill(joinCode);
   await page.getByRole("button", { name: "Join class" }).click();
+  await expect(page.getByText(`You joined ${className}.`)).toBeVisible(); // wait for the save before leaving the page
   await page.goto("/assignments");
   await page.getByRole("link", { name: new RegExp(assignmentTitle) }).click();
   await page.getByLabel(/Written response/).fill("My ERD covers students, slots and bookings.");
@@ -117,7 +118,7 @@ test("student joins, saves a draft, attaches a URL and a private file, and submi
   await expect(page.getByText("Uploaded erd.pdf")).toBeVisible({ timeout: 30000 });
   await page.locator('input[type="file"]').setInputFiles({ name: "virus.exe", mimeType: "application/x-msdownload", buffer: Buffer.from("MZ") });
   await expect(page.getByRole("alert").filter({ hasText: "not accepted" })).toBeVisible();
-  await page.getByRole("button", { name: "Submit" }).click();
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByText("Submitted. Your lecturer will review it.")).toBeVisible();
   submissionUrl = page.url().split("?")[0];
 });
@@ -148,8 +149,12 @@ test("student sees feedback, resubmits, updates a milestone and records AI usage
   await signIn(page, "STUDENT");
   await page.goto(submissionUrl);
   await expect(page.getByText("Add cardinality to each relationship.")).toBeVisible();
-  await page.getByRole("button", { name: "Resubmit" }).click();
-  await expect(page.getByText(/Submitted/)).toBeVisible();
+  // Saving a draft first must still count as the second attempt.
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByText("Draft saved. Only you can see drafts.")).toBeVisible();
+  await page.getByRole("button", { name: /^(Submit|Resubmit)$/ }).click();
+  await expect(page.getByText("Submitted. Your lecturer will review it.")).toBeVisible();
+  await expect(page.getByText(/attempt 2/)).toBeVisible();
   await page.goto(`${projectUrl}/workspace`);
   const idea = page.locator("#idea");
   await idea.locator("details").evaluate(d => { (d as HTMLDetailsElement).open = true; });
@@ -168,4 +173,15 @@ test("student sees feedback, resubmits, updates a milestone and records AI usage
   await page.getByLabel("What did you learn?").fill("How to model many-to-many");
   await page.getByRole("button", { name: "Save journal entry" }).click();
   await expect(page.getByText("Journal entry saved.")).toBeVisible();
+});
+
+test("lecturer cannot delete a class that has student work", async ({ page }) => {
+  await signIn(page, "LECTURER");
+  await page.goto("/lecturer");
+  const card = page.locator("li", { hasText: className });
+  await card.getByText("Delete class").click();
+  await card.getByLabel("Type delete to confirm").fill("delete");
+  await card.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText(/This class has student work, so it cannot be deleted/)).toBeVisible();
+  await expect(page.locator("li", { hasText: className })).toHaveCount(1);
 });

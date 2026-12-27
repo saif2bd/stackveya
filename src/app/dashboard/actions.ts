@@ -20,5 +20,5 @@ export async function leaveClass(formData: FormData) {
   const { supabase, user } = await requireUser();
   const { error } = await supabase.from("cohort_members").delete().eq("cohort_id", cohortId).eq("user_id", user.id);
   revalidatePath("/dashboard");
-  redirect("/dashboard?" + (error ? "error=" + encodeURIComponent("Could not leave the class.") : "message=" + encodeURIComponent("You left the class. Your lecturer can no longer see your work.")) + "#classes");
+  redirect("/dashboard?" + (error ? "error=" + encodeURIComponent("Could not leave the class.") : "message=" + encodeURIComponent("You left the class. Your lecturer keeps the assignments you submitted, but can no longer see your projects or journal.")) + "#classes");
 }

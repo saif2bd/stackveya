@@ -11,5 +11,13 @@ alter table storage.objects enable row level security;
 grant usage on schema auth, storage to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
 grant select, insert, update, delete on storage.objects to authenticated; grant select on storage.buckets to authenticated;
 grant usage on schema public to anon, authenticated;
+-- Older Supabase projects grant everything automatically; new ones do not. Pass
+--   psql -v strict_grants=1
+-- to behave like a new project, so a missing GRANT in a migration is caught.
+\if :{?strict_grants}
+-- What a new project really gives (seen on Supabase, December 2026): no read or write.
+alter default privileges in schema public grant truncate, references, trigger on tables to anon, authenticated;
+\else
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on functions to anon, authenticated;
+\endif

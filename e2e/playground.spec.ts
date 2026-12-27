@@ -124,7 +124,9 @@ test("served security headers restrict frames to the allowlist on every page typ
     const res = await request.get(path);
     expect(res.status(), path).toBeLessThan(400);
     const h = res.headers();
-    expect(h["content-security-policy"], path).toBe("frame-src 'self' https://www.youtube-nocookie.com https://stackblitz.com https://embed.figma.com; media-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+    // When Supabase is connected, its one project origin is also allowed for lesson videos (src/lib/csp.ts).
+    const csp = h["content-security-policy"].replace(/(media-src 'self' data: blob:) https:\/\/[a-z0-9]+\.supabase\.co;/, "$1;");
+    expect(csp, path).toBe("frame-src 'self' https://www.youtube-nocookie.com https://stackblitz.com https://embed.figma.com; media-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
     expect(h["x-frame-options"], path).toBe("DENY");
     expect(h["cross-origin-embedder-policy"], path).toBeUndefined(); // COOP/COEP deliberately not set globally
   }

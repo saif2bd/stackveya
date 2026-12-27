@@ -29,7 +29,7 @@ Before deploying, run `npm run check:release` locally; it reports missing or uns
 
 
 1. Create a **new Supabase project**. Set strong database credentials and record the Project URL and **publishable** key.
-2. Apply migrations `0001` to `0006`, then `supabase/seed/seed.sql`, following `docs/SETUP_SUPABASE.md` (section 2A for a new project, 2B to upgrade an existing one — never rerun applied migrations). Migration 0006 creates the private `pbl-evidence` Storage bucket.
+2. Apply migrations `0001` to `0016`, then `supabase/seed/seed.sql`, following `docs/SETUP_SUPABASE.md` (section 2A for a new project, 2B to upgrade an existing one — never rerun applied migrations). Migration 0006 creates the private `pbl-evidence` Storage bucket.
 3. Run locally with Node.js 22: `npm ci` (after the lockfile is committed; `npm install` only to create it), copy `.env.example` to `.env.local`, configure the public Supabase values and `APP_URL=http://localhost:3000`, then `npm run dev`.
 4. In Supabase Auth configure `http://localhost:3000` as the dev site URL, allow `/auth/callback` and its recovery-link variant. Check email confirmation and password-reset mail.
 5. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and browser tests on your own machine. Follow every scenario in `docs/TESTING.md` with **two learners and one admin**.

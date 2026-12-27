@@ -58,8 +58,10 @@ test("About: Meet the Developers in the required order, with photos and universi
   }
   await expect(page.getByText("gmail.com")).toHaveCount(0); // personal addresses stay hidden until confirmed
   // Equal three-column layout on desktop, stacked on phones
-  const boxes = await Promise.all([0, 1, 2].map(i => cards.nth(i).boundingBox()));
-  expect(Math.abs(boxes[0]!.y - boxes[2]!.y)).toBeLessThan(2);
+  // Cards slide in one after another, so wait until the row has settled before measuring.
+  const measure = () => Promise.all([0, 1, 2].map(i => cards.nth(i).boundingBox()));
+  await expect.poll(async () => { const b = await measure(); return Math.abs(b[0]!.y - b[2]!.y); }).toBeLessThan(2);
+  const boxes = await measure();
   expect(Math.abs(boxes[0]!.width - boxes[1]!.width)).toBeLessThan(2);
   await page.setViewportSize({ width: 390, height: 844 });
   const stacked = await Promise.all([0, 1].map(i => cards.nth(i).boundingBox()));

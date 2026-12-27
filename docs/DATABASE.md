@@ -20,7 +20,7 @@
 
 All learner-owned rows have `user_id` and RLS ownership checks. Related rows cannot reference a project, prompt iteration or site file owned by another learner. Anonymous visitors can read only published curriculum/template content; curriculum writes require a trusted admin. Admin roles cannot be changed through client profile updates.
 
-Apply `0001` to `0009` in order (see `docs/SETUP_SUPABASE.md` for fresh vs existing databases), then the idempotent `supabase/seed/seed.sql` file. Do not rerun migrations blindly on a populated database. No live database migration or RLS test has been run in this environment. See `SETUP_SUPABASE.md`.
+Apply `0001` to `0016` in order (see `docs/SETUP_SUPABASE.md` for fresh vs existing databases), then the idempotent `supabase/seed/seed.sql` file. Do not rerun migrations blindly on a populated database. No live database migration or RLS test has been run in this environment. See `SETUP_SUPABASE.md`.
 
 
 ## 0005 — learning platform
@@ -77,3 +77,17 @@ Nothing in 0007 alters existing tables. The application treats a missing table a
 * RLS: everyone (including visitors) reads published rows only; admins read and manage all. Every insert, update, publish, media replacement and delete writes an `admin_audit_events` row.
 * `lesson_video_progress` — per student and lesson: `position_seconds` (resume), `furthest_seconds`, `completed_at`. Not directly writable: `record_lesson_video_progress(video, position)` (rate limited) clamps the position, only lets `furthest` grow at real playback speed, completes at 90 % and mirrors completion into `video_lesson_progress` so dashboards count it.
 * Storage bucket `lesson-media` (private, 50 MB, MP4/JPEG/PNG/WebP): admins upload; anyone may read media belonging to a published lesson (the site hands out 6-hour signed URLs); draft media stays private. No UPDATE policy: replacing media uploads a new versioned folder.
+
+## 0010 to 0016 — permissions and hardening
+
+| Migration | Change |
+|---|---|
+| `0010_explicit_grants` | Exact grants for the 19 tables from 0001. New Supabase projects grant nothing automatically. `user_roles` and `admin_audit_events` are read-only through the API. |
+| `0011_profile_privacy` | A profile is readable only by its owner. Admin pages use `admin_list_users()`. |
+| `0012_stack_review_guard` | A student save must leave the lecturer's comment, reviewer and review date empty. |
+| `0013_protect_submissions` | `assignment_submissions.assignment_id` is `on delete restrict`: an assignment with submissions, its class and its lecturer's account cannot be deleted. |
+| `0014_evidence_cleanup` | `evidence_object_access()` lets an owner delete their milestone files after the project is gone, and requires real UUIDs in the path. |
+| `0015_fixed_rate_limits` | `consume_rate_limit()` ignores the caller's numbers: `workspace_save` 30, `saved_resources` 60 and `video_progress` 40 per minute; other actions are refused. Removes unused default permissions from `site_templates` and `project_reflections`. |
+| `0016_evidence_file_types` | Stored and shown file names must end in the same allowed extension, so a program cannot be attached as a "PDF" by calling the API directly. |
+
+Undo scripts for 0011–0016 are in `supabase/rollback/`. They are never run automatically.

@@ -48,9 +48,11 @@ delete from public.saved_resources where resource_slug = 'react';
 select pg_temp.ok('owner removes a bookmark', (select count(*) = 1 from public.saved_resources));
 
 -- rate limiting
-select public.consume_rate_limit('test_action', 3, 60); select public.consume_rate_limit('test_action', 3, 60); select public.consume_rate_limit('test_action', 3, 60);
-select pg_temp.denied('4th call within the window is refused', $q$select public.consume_rate_limit('test_action', 3, 60)$q$);
-select public.consume_rate_limit('other_action', 3, 60);
+select count(public.consume_rate_limit('workspace_save', 30, 60)) from generate_series(1, 30);
+select pg_temp.denied('31st workspace save within a minute is refused', $q$select public.consume_rate_limit('workspace_save', 30, 60)$q$);
+select pg_temp.denied('a caller cannot raise the limit', $q$select public.consume_rate_limit('workspace_save', 1000, 60)$q$);
+select pg_temp.denied('unknown actions are refused', $q$select public.consume_rate_limit('test_action', 3, 60)$q$);
+select public.consume_rate_limit('saved_resources', 60, 60);
 select pg_temp.ok('limits are per action', true);
 select pg_temp.denied('students cannot read the rate-limit table', $q$select * from public.rate_limit_events$q$);
 select pg_temp.denied('invalid limit arguments rejected', $q$select public.consume_rate_limit('x; drop', 3, 60)$q$);

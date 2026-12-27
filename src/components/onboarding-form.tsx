@@ -48,7 +48,8 @@ export function OnboardingForm({ defaults }: { defaults: Defaults }) {
         {(localError || state.error) && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{localError ?? state.error}</p>}
         <div className="mt-6 flex flex-wrap gap-3">
           {step > 0 && <button type="button" onClick={() => setStep(s => s - 1)} className="btn-tertiary">Back</button>}
-          {step < steps.length - 1 ? <button type="button" onClick={next} className="primary-btn">Continue</button> : <button disabled={pending} className="primary-btn">{pending ? "Saving…" : "Save my answers"}</button>}
+          {/* Separate keys: otherwise React turns the clicked Continue button into the submit button and the form is sent before step 5. */}
+          {step < steps.length - 1 ? <button key="next" type="button" onClick={next} className="primary-btn">Continue</button> : <button key="save" disabled={pending} className="primary-btn">{pending ? "Saving…" : "Save my answers"}</button>}
         </div>
         <p className="mt-3 text-xs text-slate-500">You can change these answers at any time from Preferences.</p>
       </div>

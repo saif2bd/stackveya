@@ -75,6 +75,7 @@ export async function deleteEvidence(fileId: string): Promise<Result<object>> {
   if (!file) return { ok: false, error: "File not found." };
   const { error: rowError } = await supabase.from("evidence_files").delete().eq("id", fileId).eq("owner_id", user.id);
   if (rowError) return { ok: false, error: "This file can no longer be removed (work already submitted)." };
-  await supabase.storage.from(EVIDENCE_BUCKET).remove([file.storage_path]);
+  const { data: removed } = await supabase.storage.from(EVIDENCE_BUCKET).remove([file.storage_path]);
+  if (!removed?.length) console.error("[StackVeya evidence] stored file left after deleting its record", { fileId });
   return { ok: true };
 }

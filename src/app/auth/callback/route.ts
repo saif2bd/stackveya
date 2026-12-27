@@ -8,7 +8,8 @@ export async function GET(request: NextRequest) {
   // URL normalization also catches backslash-based protocol-relative redirects.
   const candidate = new URL(next, origin);
   const safeNext = next.startsWith("/") && candidate.origin === origin ? candidate : new URL("/dashboard", origin);
-  if (code) {
+  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+  if (code && configured) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(safeNext);

@@ -72,7 +72,7 @@ StackVeya is a learning and PBL guidance platform. Students build and run their 
 * `docs/RELEASE_HANDOVER.md` — release status and the lecturer acceptance checklist
 * `docs/FRESH_DEPLOYMENT.md` — clean GitHub, Supabase and Vercel deployment runbook
 * `docs/PREMIUM_RELEASE_REPORT.md` — premium release: audit, bug fixes, features, tests, limitations
-* `docs/SETUP_SUPABASE.md` — fresh and existing database setup (migrations 0001–0009)
+* `docs/SETUP_SUPABASE.md` — fresh and existing database setup (migrations 0001–0016)
 * `docs/VIDEO_PRODUCTION.md` — how original video lessons are scripted, rendered, verified, hosted, imported and published
 * `docs/QA_REPORT.md` — commands actually run and their outcomes
 * `docs/TRACEABILITY.md` — lecturer requirement → page/component/data/test

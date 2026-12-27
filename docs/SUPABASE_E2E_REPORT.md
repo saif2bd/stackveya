@@ -1,4 +1,20 @@
-# Live Supabase journeys — status report (10 December 2026)
+# Live Supabase journeys — status report
+
+**Update, 27 December 2026.** Migrations 0001–0016 and the seed are live (0016 was applied after the journeys below; its rules are covered by the local database tests). The journeys were run on the real project with two temporary accounts (one student; one lecturer, later also admin), which were then deleted with all their data.
+
+| Tested live | Result |
+|---|---|
+| Sign in, wrong password, sign out, onboarding, change name | PASS |
+| Create project, milestones, Figma link, journal, Code Lab, prompt review, stack, checklist, deployment link, portfolio | PASS |
+| Lesson completion and quiz grading | PASS |
+| Class, assignment, private upload, submit, return, resubmit as attempt 2 | PASS |
+| A class with student work cannot be deleted | PASS |
+| Deleting a project removes its stored files | PASS |
+| Lesson video: draft hidden, publish, seeking, progress, delete | PASS |
+| Admin pages, deep health check, edit question, delete content, grant lecturer role, audit log | PASS |
+| Direct API attempts to reach other users' data, answers, roles and files | PASS, except a renamed program could be attached; fixed by migration 0016 |
+
+Not yet tested live: sign-up and password-reset emails, the bulk video upload, a second student and a second lecturer in the browser (checked through the API and local database tests instead), and OpenAI features. The text below is the original report from 10 December 2026.
 
 **Live status of every journey: BLOCKED.** No disposable Supabase project, test accounts or network route to `supabase.com` / `*.supabase.co` were available in the build environment (outbound requests are refused by its network policy). Nothing below was run against a hosted Supabase project, so nothing here may be called complete.
 
@@ -32,7 +48,7 @@ What *was* run: the database rules behind these journeys, on a local PostgreSQL 
 ## To unblock (exact steps)
 
 1. Create a **new, disposable** Supabase project (never the production one).
-2. SQL editor: confirm no StackVeya tables exist, then apply `supabase/migrations/0001…0006` **in order, once each**, then `supabase/seed/seed.sql` (`docs/SETUP_SUPABASE.md` §2A). Do not apply them to a project that already has them (§2B).
+2. SQL editor: confirm no StackVeya tables exist, then apply `supabase/migrations/0001…0016` **in order, once each**, then `supabase/seed/seed.sql` (`docs/SETUP_SUPABASE.md` §2A). Do not apply them to a project that already has them (§2B).
 3. Authentication → URL configuration: Site URL `http://127.0.0.1:3000` (for CI) and redirect `http://127.0.0.1:3000/auth/callback`.
 4. Create and email-confirm four users; give two of them the lecturer role (§8).
 5. Put these **names** in GitHub Actions secrets (or your local `.env.local` — never in chat or Git): `E2E_SUPABASE_URL`, `E2E_SUPABASE_PUBLISHABLE_KEY`, `E2E_LECTURER_EMAIL`, `E2E_LECTURER_PASSWORD`, `E2E_LECTURER2_EMAIL`, `E2E_LECTURER2_PASSWORD`, `E2E_STUDENT_EMAIL`, `E2E_STUDENT_PASSWORD`, `E2E_STUDENT2_EMAIL`, `E2E_STUDENT2_PASSWORD`, optionally `E2E_FIGMA_URL` (a Figma file shared “anyone with the link can view”). The service-role key is **not** needed.

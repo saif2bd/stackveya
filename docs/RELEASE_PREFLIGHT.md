@@ -5,7 +5,7 @@ Run `npm run check:release` from the project root after copying `.env.example` t
 The command checks:
 
 - Node.js 22 or newer.
-- Presence of the six ordered SQL migrations (0001–0006), the policy test suite, seed file and deployment/setup guides; a warning if `package-lock.json` is missing.
+- Presence of the sixteen ordered SQL migrations (0001–0016), the policy test suite, seed file and deployment/setup guides; a warning if `package-lock.json` is missing.
 - `NEXT_PUBLIC_EVIDENCE_MAX_MB` is 1–25 when set; a warning when `NEXT_PUBLIC_CONTACT_EMAIL` is not set.
 - Supabase URL validity and HTTPS outside localhost.
 - `APP_URL` is an origin only and uses HTTPS outside localhost.

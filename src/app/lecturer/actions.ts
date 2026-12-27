@@ -34,7 +34,9 @@ export async function deleteClass(formData: FormData) {
   const { supabase, user } = await requireLecturer();
   const { error } = await supabase.from("cohorts").delete().eq("id", id).eq("lecturer_id", user.id);
   revalidatePath("/lecturer");
-  go("/lecturer", error ? "error" : "message", error ? "Could not delete the class." : "Class deleted. Students' own work is unaffected.");
+  // 23503: the database refuses to delete assignments that have student work (migration 0013).
+  if (error?.code === "23503") go("/lecturer", "error", "This class has student work, so it cannot be deleted. Close the class instead: no new students can join and the work is kept.");
+  go("/lecturer", error ? "error" : "message", error ? "Could not delete the class." : "Class deleted. Students' own projects are unaffected.");
 }
 
 export async function removeStudent(formData: FormData) {
@@ -67,9 +69,9 @@ export async function deleteFeedback(formData: FormData) {
   const back = String(formData.get("back") ?? "/lecturer");
   if (!uuid.test(id) || !/^\/lecturer\/classes\/[a-f\d-]{36}\/students\/[a-f\d-]{36}$/i.test(back)) redirect("/lecturer");
   const { supabase, user } = await requireLecturer();
-  await supabase.from("milestone_feedback").delete().eq("id", id).eq("lecturer_id", user.id);
+  const { error } = await supabase.from("milestone_feedback").delete().eq("id", id).eq("lecturer_id", user.id);
   revalidatePath(back);
-  go(back, "message", "Feedback removed.");
+  go(back, error ? "error" : "message", error ? "Could not remove the feedback." : "Feedback removed.");
 }
 
 export async function reviewStack(formData: FormData) {

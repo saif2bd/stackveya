@@ -20,7 +20,7 @@ The backend code mostly exists, but the docs say it has never run on real Supaba
 **Goal:** the current app working and tested on Supabase project `wyjejnohhznpzutdpnrm`, with no rebuild.
 
 **Your decisions**
-- Claude runs migrations with the Supabase CLI.
+- Claude runs migrations with the Supabase plugin, not the CLI. Windows Smart App Control blocks the CLI on this computer.
 - A class with student work cannot be deleted.
 - A lecturer keeps submitted assignments after a student leaves.
 
@@ -32,13 +32,13 @@ The backend code mostly exists, but the docs say it has never run on real Supaba
 - RLS stays on. No service-role key in the app. Passwords never go in chat or Git.
 - I read the matching guide in `node_modules/next/dist/docs/` before changing Next.js code (AGENTS.md).
 - Work stays on your current Git branch, `backend-setup`, with one commit per phase. No push.
-- Before each database change I run a dry run, show you the list and wait for your OK.
-- I never run `db reset --linked` or `config push` on your project.
+- Before each database change I show you the project name and the exact SQL files, and wait for your "yes".
+- I never reset, pause or delete your Supabase project.
 - Each phase must pass its tests before the next one starts.
 
 **Undo in general**
 - App code: revert that phase's commit.
-- Database: each new migration gets a matching undo script in `supabase/rollback/`, which the CLI does not run. I run one only if you agree.
+- Database: each new migration gets a matching undo script in `supabase/rollback/`, which is never run automatically. I run one only if you agree.
 
 ## New migrations
 
@@ -46,10 +46,11 @@ The backend code mostly exists, but the docs say it has never run on real Supaba
 |---|---|---|
 | `0010_explicit_grants.sql` | 1 | Exact permissions for the 0001 tables |
 | `0011_profile_privacy.sql` | 3 | Each user reads only their own profile |
-| `0012_stack_review_guard.sql` | 4 | Students cannot write the lecturer's comment |
+| `0012_stack_review_guard.sql` | 4 | Students cannot write the lecturer's review |
 | `0013_protect_submissions.sql` | 6 | Block deleting assignments that have submissions |
 | `0014_evidence_cleanup.sql` | 7 | Let owners delete their files after a project is deleted |
-| `0015_fixed_rate_limits.sql` | 10 | Users cannot choose or reset their own limits |
+| `0016_evidence_file_types.sql` | 7 | Added after live testing: evidence files need an allowed file name |
+| `0015_fixed_rate_limits.sql` | 10 | Users cannot choose or reset their own limits; removes unused default permissions from two later tables |
 
 ## Phase 1 — Permissions (0010)
 
@@ -80,18 +81,18 @@ It also stops visitors calling functions they don't need. `lesson_media_readable
 
 **Goal:** 0001–0010 and the seed are on your project, and the app connects.
 
-1. `npx supabase init`, then set the seed path in `config.toml` to `./seed/seed.sql`.
-2. You log in and link the project.
-3. Read-only check: `supabase migration list`, plus a query for existing tables, users and buckets.
-4. **If empty:** `supabase db push --include-seed --dry-run`, you approve, then the real push. **If not empty:** stop, back up and make a separate plan. I will not guess which migrations were applied.
+1. Read-only check with the Supabase plugin: project ID, migration history, and existing tables, users and buckets.
+2. **If empty:** I show you the list (0001–0010, then the seed) and wait for your "yes". **If not empty:** stop, back up and make a separate plan. I will not guess which migrations were applied.
+3. Apply the exact file contents with the plugin, one file at a time, in order. Stop at the first error.
+4. Compare each stored migration with its file, then run the tests below.
 5. Start the app and open `/api/health`.
 
-- **Files:** new `supabase/config.toml` and `supabase/.gitignore`; `docs/SETUP_SUPABASE.md`. You fill in `.env.local`; I do not open it.
-- **Risks:** wrong project (I check the project ID before each push); a migration stops halfway; Storage policies may behave differently from local tests.
+- **Files:** no app files change. You fill in `.env.local`; I do not open it.
+- **Risks:** wrong project (I check the project ID before applying anything); a migration stops halfway; Storage policies may behave differently from local tests.
 - **Tests:** 39 tables, all with RLS on; 2 private buckets; 7 modules, 14 lessons and 7 quizzes; a visitor can read lessons but not projects.
 - **Undo:** if the project was empty, delete it and create a new one. Otherwise use the backup.
 - **You:**
-  - Run `npx supabase login` and `npx supabase link --project-ref wyjejnohhznpzutdpnrm` in your own terminal. Type the database password only there.
+  - Keep the Supabase plugin connected in Claude. No database password is needed.
   - Put the project URL, publishable key and `APP_URL=http://localhost:3000` in `.env.local`.
 
 ## Phase 3 — Login and roles
@@ -199,7 +200,7 @@ It also stops visitors calling functions they don't need. `lesson_media_readable
 
 The backend is finished when:
 1. All local tests pass, with and without automatic grants.
-2. `supabase migration list` shows 0001–0015 both locally and on Supabase.
+2. The migration history on Supabase lists 0001–0016 by name. Its version numbers are timestamps, so compare names, not numbers.
 3. All 22 live journeys are recorded as PASS.
 4. No user can read or change another user's private data through the API.
 
