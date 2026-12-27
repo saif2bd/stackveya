@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { trustedAppUrl } from "@/lib/app-url";
+import { parseEmailLink } from "@/lib/auth-links";
 import { createClient } from "@/lib/supabase/server";
 
 // Sign-in accepts any existing password; new passwords must be at least 10 characters
@@ -111,9 +112,31 @@ export async function requestPasswordReset(_previous: AuthState, formData: FormD
   const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
     redirectTo: `${appUrl}/auth/callback?next=%2Freset-password`,
   });
-  if (error) return { error: "Could not process the request right now. Try again later." };
+  if (error) {
+    console.error("[StackVeya auth] password-reset email failed", { code: error.code, status: error.status });
+    if (error.status === 429) return { error: "Please wait a minute before asking for another email, then open only the newest one." };
+    return { error: "Could not process the request right now. Try again later." };
+  }
   // Do not disclose whether an account exists for this email address.
   return { message: "If an account exists, you will receive a password-reset email. Check your inbox and spam folder." };
+}
+
+/** Uses the one-time token from an auth email. Runs only when the person presses the button on /auth/confirm. */
+export async function confirmEmailLink(_previous: AuthState, formData: FormData): Promise<AuthState> {
+  const link = parseEmailLink(formData.get("token_hash") as string | null, formData.get("type") as string | null);
+  const recovery = formData.get("type") === "recovery";
+  const expired = recovery
+    ? "This reset link has expired or was already used. Go back to sign in and choose Forgot password to get a new one."
+    : "This confirmation link has expired or was already used. If you already confirmed your email, sign in.";
+  if (!link) return { error: expired };
+  if (!supabaseConfigured()) return { error: NOT_CONFIGURED };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
+  if (error) {
+    console.error("[StackVeya auth] email link failed", { code: error.code, status: error.status });
+    return { error: error.status === 429 || (error.status ?? 500) >= 500 ? "Could not check this link right now. Wait a minute and try again." : expired };
+  }
+  redirect(recovery ? "/reset-password" : "/dashboard?message=Email%20confirmed");
 }
 
 export async function updatePassword(_previous: AuthState, formData: FormData): Promise<AuthState> {
@@ -126,6 +149,13 @@ export async function updatePassword(_previous: AuthState, formData: FormData): 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Your recovery link is expired or unavailable. Request a new password-reset email." };
   const { error } = await supabase.auth.updateUser({ password: password.data });
-  if (error) return { error: "Could not change the password. Request a fresh recovery link and try again." };
+  if (error) {
+    console.error("[StackVeya auth] password update failed", { code: error.code, status: error.status });
+    if (error.code === "same_password") return { error: "This is already your password. Choose a different one, or sign in with it." };
+    if (error.code === "weak_password") return { error: "Choose a stronger password." };
+    return { error: "Could not change the password. Request a fresh recovery link and try again." };
+  }
+  // Anyone still signed in with the old password on another device is signed out.
+  await supabase.auth.signOut({ scope: "others" });
   redirect("/dashboard?message=Password%20updated");
 }

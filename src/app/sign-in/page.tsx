@@ -1,5 +1,6 @@
 import { AuthForm } from "@/components/auth-form";
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const { message } = await searchParams;
-  return <AuthForm mode="sign-in" message={message}/>;
+import { linkErrorMessage } from "@/lib/auth-links";
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ message?: string; error?: string | string[] }> }) {
+  const { message, error } = await searchParams;
+  return <AuthForm mode="sign-in" message={message} linkError={linkErrorMessage(error)}/>;
 }

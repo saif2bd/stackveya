@@ -6,7 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { signIn, signUp, type AuthState } from "@/app/auth/actions";
 import { AuthLayout } from "@/components/auth-layout";
 
-export function AuthForm({ mode, message }: { mode: "sign-in" | "sign-up"; message?: string }) {
+export function AuthForm({ mode, message, linkError }: { mode: "sign-in" | "sign-up"; message?: string; linkError?: string }) {
   const action = mode === "sign-in" ? signIn : signUp;
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, {});
   const [show, setShow] = useState(false);
@@ -16,6 +16,7 @@ export function AuthForm({ mode, message }: { mode: "sign-in" | "sign-up"; messa
       <h1 className="text-3xl font-extrabold tracking-tight">{isSignUp ? "Create your account" : "Welcome back"}</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">{isSignUp ? "Start learning and building in minutes." : "Sign in to continue your project."}</p>
       {message && <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
+      {linkError && !state.error && <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{linkError}</p>}
       <form action={formAction} className="mt-7 space-y-4" noValidate={false}>
         {isSignUp && <div><label htmlFor="name" className="mb-1.5 block text-sm font-semibold text-navy">Your name</label><input id="name" name="name" autoComplete="name" required maxLength={80} className="input-field w-full" placeholder="Alex Morgan" /></div>}
         <div><label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-navy">Email address</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254} className="input-field w-full" placeholder="you@university.edu" /></div>

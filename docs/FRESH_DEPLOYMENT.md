@@ -109,6 +109,9 @@ In the new Supabase project → Authentication → URL Configuration:
 - Redirect URL: `https://<new-vercel-domain>/auth/callback`.
 - Also allow the password recovery callback: `https://<new-vercel-domain>/auth/callback?next=%2Freset-password` (or a narrowly scoped wildcard supported by the Supabase UI).
 - For local development, add `http://localhost:3000/auth/callback` and set local `APP_URL=http://localhost:3000`.
+- Email templates (Authentication → Emails). Replace only the link address in these two templates, after the app is deployed. The links then work in any browser or device:
+  - **Reset password**: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`
+  - **Confirm sign up**: `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email`
 
 The auth actions now use `VERCEL_URL` as a deployment-specific fallback when `APP_URL` is not set, so Preview confirmation links return to the Preview deployment. Keep `APP_URL` set to the stable production origin in Production.
 
