@@ -2,9 +2,11 @@ import { test, expect } from "@playwright/test";
 
 test("global search: keyboard shortcut, results, keyboard navigation", async ({ page }) => {
   await page.goto("/");
-  await page.keyboard.press("ControlOrMeta+k");
   const dialog = page.getByRole("dialog", { name: "Search StackVeya" });
-  await expect(dialog).toBeVisible();
+  await expect(async () => { // the shortcut works once the page's scripts have loaded
+    if (!(await dialog.isVisible())) await page.keyboard.press("ControlOrMeta+k");
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   const box = dialog.getByRole("combobox");
   await expect(box).toBeFocused();
   await box.fill("diagram");
