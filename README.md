@@ -1,79 +1,236 @@
+<div align="center">
+
+<img src="src/app/icon.svg" alt="StackVeya logo" width="88" height="88" />
+
 # StackVeya
 
-StackVeya is a full-stack website development learning platform for university students doing a Project-Based Learning (PBL) website project. *Learn the tools. Understand the code. Build with confidence.*
+**Learn the tools. Understand the code. Build with confidence.**
 
-It combines a ten-stage Learning Path, a Tool Library with a recommended tool-selection matrix, video lessons, PBL project briefs, a PBL Workspace with evidence, an AI Usage Journal, a hints-first AI Learning Assistant, a **Developer Workspace / Tool Playground** (code editor with live sandboxed preview, Diagram Studio, Requirements Engineering workspace with SRS builder, API Playground, in-browser PostgreSQL, Git simulator, documentation editor, Prompt Builder, Deployment Assistant, StackBlitz starters and Figma previews — each honestly labelled) and consent-based lecturer classes. See **docs/FINAL_RELEASE_REPORT.md** for the latest release (integrated, narrated video lessons; migration 0009), **docs/PREMIUM_RELEASE_REPORT.md** for the premium release (migration 0008) and docs/UI_ENHANCEMENT_REPORT.md for the previous one. See **docs/LEARNING_PLATFORM.md** for the sitemap, architecture, database changes and feature status, and **docs/STYLE_GUIDE.md** for the NOVA EDU design system.
+A guided learning platform that helps university students plan, build, test and deploy their first full-stack website.
 
-## Technology
+[![CI](https://github.com/saif2bd/stackveya/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/saif2bd/stackveya/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fstackveya-snowy.vercel.app&label=live%20site&up_message=online&down_message=offline)](https://stackveya-snowy.vercel.app)
+[![Last commit](https://img.shields.io/github/last-commit/saif2bd/stackveya/main)](https://github.com/saif2bd/stackveya/commits/main)
+![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-5FA04E?logo=nodedotjs&logoColor=white)
 
-- Next.js 16, React 19 and TypeScript
-- Tailwind CSS 4
-- Supabase PostgreSQL and Authentication
-- OpenAI SDK (optional; requires server-side configuration)
-- CodeMirror 6, React Flow (@xyflow/react), Mermaid, marked + DOMPurify, JSZip, Zod, Vitest and Playwright
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript_5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-## Quick start (Windows PowerShell, macOS or Linux)
+[🌐 Live site](https://stackveya-snowy.vercel.app) · [🚀 Quick start](#-quick-start) · [📚 Documentation](#-documentation) · [👥 Team](#-team-and-contributions) · [🐛 Report a problem](https://github.com/saif2bd/stackveya/issues)
 
-Requirements: **Node.js 22 or newer** (`winget install OpenJS.NodeJS.LTS` on Windows).
+<img src="docs/screenshots/premium/after/home-1440.png" alt="StackVeya home page" width="850" />
 
-```powershell
+</div>
+
+---
+
+## 📖 About
+
+Many students can generate a website with AI but cannot explain how it works. StackVeya teaches the whole process instead. Students follow ten clear stages, practise in the browser, and collect evidence for their Project-Based Learning (PBL) project. Lecturers can create classes, set assignments and give feedback.
+
+## ✨ Features
+
+| | Feature | What it does |
+| :---: | --- | --- |
+| 🧭 | **Learning Path** | Ten stages, from planning to deployment, each with activities and a knowledge check |
+| 🎬 | **Video lessons** | 26 original lessons with captions, transcripts and chapters |
+| 🧰 | **Tool Library** | More than 190 tools, with a guide to help students choose |
+| 💻 | **Developer Workspace** | 11 studios that run in the browser, plus StackBlitz and Figma previews |
+| 📁 | **PBL projects** | Project briefs, milestones, evidence uploads and a portfolio |
+| 👩‍🏫 | **Classes** | Class codes, assignments, submissions and lecturer feedback |
+| 📝 | **AI Usage Journal** | A record of how AI was used in the project |
+| 🤖 | **Learning Assistant** | Gives hints first. Works as a study guide, with optional OpenAI support |
+
+<details>
+<summary><b>See the ten learning stages</b></summary>
+
+1. Planning and requirements
+2. Prompt engineering
+3. Development environment
+4. Frontend development
+5. Database development
+6. Backend development
+7. Full-stack integration
+8. Testing and quality
+9. Deployment and hosting
+10. Professional development
+
+</details>
+
+<details>
+<summary><b>See the 11 workspace studios</b></summary>
+
+| Plan and design | Build | Check and deliver |
+| --- | --- | --- |
+| Requirements Studio | Code Studio | Testing Studio |
+| Prompt Studio | Database Studio | Documentation Studio |
+| Diagram Studio | API Studio | Deployment Assistant |
+| UI/UX Studio | Git Workspace | |
+
+</details>
+
+## 📸 Screenshots
+
+| Developer Workspace | Code Studio |
+| :---: | :---: |
+| <img src="docs/screenshots/premium/after/workspace-hub-1440.png" alt="Developer Workspace page listing the studios" width="420" /> | <img src="docs/screenshots/ui-enhancement/after/ws-code-1440.png" alt="Code Studio with a live preview and console" width="420" /> |
+| **Diagram Studio** | **Testing Studio** |
+| <img src="docs/screenshots/ui-enhancement/after/ws-diagrams-1440.png" alt="Diagram Studio showing a use case diagram" width="420" /> | <img src="docs/screenshots/premium/after/testing-studio-1440.png" alt="Testing Studio page" width="420" /> |
+
+## 🛠️ Tech stack
+
+| Area | Technology |
+| --- | --- |
+| **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
+| **Backend** | Next.js Server Actions and API routes, Zod validation |
+| **Database, sign-in and files** | Supabase (PostgreSQL, Auth, Storage) with Row Level Security |
+| **Browser studios** | CodeMirror, React Flow, Mermaid, PGlite |
+| **AI (optional)** | OpenAI |
+| **Testing** | Vitest, Playwright, axe-core |
+| **Hosting and CI** | Vercel, GitHub Actions |
+
+## 🏗️ How it works
+
+```mermaid
+flowchart LR
+    U["Student or lecturer"] --> W["Next.js app on Vercel"]
+    W --> A["Supabase Auth"]
+    W --> D[("PostgreSQL with Row Level Security")]
+    W --> S["Supabase Storage: videos and evidence"]
+    W -. optional .-> O["OpenAI"]
+```
+
+Code that students write in the studios runs only in their own browser, never on the StackVeya server.
+
+## 🚀 Quick start
+
+You need [Node.js 22 or newer](https://nodejs.org) and [Git](https://git-scm.com).
+
+**1. Get the code and install it**
+
+```bash
+git clone https://github.com/saif2bd/stackveya.git
+cd stackveya
 npm ci
-Copy-Item .env.example .env.local      # macOS/Linux: cp .env.example .env.local
+```
+
+**2. Create your settings file**
+
+```bash
+cp .env.example .env.local
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env.local`.
+
+**3. Start the app**
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000. These work without any configuration:
+Open **http://localhost:3000**.
 
-* every public page;
-* the Developer Workspace studios;
-* **all 26 StackVeya Original video lessons**, with narration, captions, transcripts, chapters and previous/next navigation. They play from the bundled `media/lessons/` folder.
+> [!NOTE]
+> The public pages and browser studios work without any settings. Sign-in, saved work and classes need a Supabase project: follow the [Supabase setup guide](docs/SETUP_SUPABASE.md). The lesson video files are not stored in this repository because of their size: see [Video production](docs/VIDEO_PRODUCTION.md).
 
-The video library is at http://localhost:3000/videos.
+## ⚙️ Settings
 
-Sign-in, saving work, progress sync, lecturer classes and admin pages need a Supabase project. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` and apply the migrations (`docs/SETUP_SUPABASE.md`). Keep all secrets out of source control. Never put an OpenAI key or a Supabase secret/service-role key in a `NEXT_PUBLIC_` variable.
+Put these in `.env.local`. The full list, with comments, is in [`.env.example`](.env.example).
 
-**Production videos:** Vercel never receives `media/` (it is git-ignored). After applying migration 0009, run `npm run videos:upload -- --publish` once. It uploads and publishes all 26 lessons to Supabase Storage. See `docs/VIDEO_PRODUCTION.md` and `docs/QUICKSTART_WINDOWS.md`.
+| Name | Needed for | Secret? |
+| --- | --- | :---: |
+| `NEXT_PUBLIC_SUPABASE_URL` | Sign-in and saved work | No |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sign-in and saved work | No |
+| `APP_URL` | Links in sign-up and password emails | No |
+| `OPENAI_API_KEY` | AI feedback (optional) | **Yes** |
+| `OPENAI_MODEL` | AI feedback (optional) | No |
 
-## Existing Supabase project
+> [!WARNING]
+> Never commit `.env.local`. Never put a secret key in a name that starts with `NEXT_PUBLIC_`, because the browser can read it.
 
-The video release adds forward-only migration `0009_original_video_lessons.sql` (StackVeya Original lessons, playback progress and the private `lesson-media` bucket) and a programmatic video pipeline in `video-production/` — see **docs/VIDEO_PRODUCTION.md** and **docs/FINAL_RELEASE_REPORT.md**. The premium release added forward-only migration `0008_premium_platform.sql` (bookmarks, rate limits, admin users/roles, class analytics, two new studios). The previous release added `0007_workspace_artifacts.sql` (a new table for work saved from the Developer Workspace; it changes no existing table or row). Earlier forward-only migrations are `0005_learning_platform.sql` and `0006_classroom_workflows.sql`. The site works without 0007, but "Save to project" then reports that saving is unavailable. Back up first, check which migrations are applied, and apply only the missing ones — see `docs/SETUP_SUPABASE.md` section 2B. Never rerun migrations that were already applied.
+## 🧪 Testing
 
-## Quality checks
+| Command | What it checks |
+| --- | --- |
+| `npm run lint` | Code style |
+| `npm run typecheck` | TypeScript types |
+| `npm test` | Unit tests |
+| `npm run build` | Production build |
+| `npm run check:bundle` | No secrets in the browser code (run after the build) |
+| `npm run test:e2e` | Browser and accessibility tests (first run `npx playwright install`) |
 
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run test:db     # needs a throwaway PostgreSQL server (PGHOST/PGUSER…); never Supabase
-npm run check:bundle  # after build: fails if a secret reaches browser JavaScript
-npm run test:e2e    # after: npx playwright install
-npm run test:e2e:release  # production server, Chromium + Firefox + WebKit
-npm run videos:verify  # needs internet: re-checks every lesson video with YouTube oEmbed
+GitHub Actions runs the checks on every push, with browser tests in Chromium, Firefox and WebKit. It also tests the database access rules. The signed-in classroom tests need a separate Supabase test project, and the bundled video tests need the video files, so both are skipped by default. See [Testing](docs/TESTING.md).
+
+## 📂 Project structure
+
+```text
+stackveya/
+├── src/
+│   ├── app/            # Pages, API routes and Server Actions
+│   ├── components/     # Reusable interface parts
+│   ├── content/        # Stages, tools and project content
+│   └── lib/            # Shared logic and Supabase access
+├── supabase/           # Database migrations, seed data and policy tests
+├── tests/              # Unit tests
+├── e2e/                # Browser tests
+├── video-production/   # Scripts that create the lesson videos
+├── scripts/            # Release and safety checks
+└── docs/               # Guides, reports and screenshots
 ```
 
-**Lockfile:** `package-lock.json` is committed (generated by `npm install` against the npm registry). CI uses `npm ci` only.
+## 📚 Documentation
 
-`npm run test:e2e` also runs an axe-core accessibility audit (`e2e/a11y.spec.ts`) and the Developer Workspace journeys (`e2e/workspace.spec.ts`).
+| Guide | Use it to |
+| --- | --- |
+| [Windows quick start](docs/QUICKSTART_WINDOWS.md) | Set up the project on Windows |
+| [Supabase setup](docs/SETUP_SUPABASE.md) | Create the database and sign-in |
+| [Deployment](docs/FRESH_DEPLOYMENT.md) | Publish on GitHub, Supabase and Vercel |
+| [Architecture](docs/ARCHITECTURE.md) | Understand how the system is built |
+| [Database](docs/DATABASE.md) | Understand the tables and rules |
+| [Security](docs/SECURITY.md) | See how data is protected |
+| [Requirement traceability](docs/TRACEABILITY.md) | Match each requirement to its page and test |
 
-**Release status:** conditionally ready — awaiting external verification. See `docs/QA_REPORT.md` and `docs/RELEASE_HANDOVER.md`.
+## 👥 Team and contributions
 
-## Scope note
+StackVeya is built by three Bachelor of Computer Science students at **Albukhary International University**.
 
-StackVeya is a learning and PBL guidance platform. Students build and run their real full-stack application in VS Code, GitHub and their chosen database/hosting services; the built-in editors (Code Lab, Code Editor, SQL sandbox, API Playground) are **practice spaces that run in the browser**, not a full-stack IDE, and never run student code on the StackVeya server. Key documents:
+<!-- TEAM: replace every "To be added" with the real details. -->
 
-* `docs/UI_ENHANCEMENT_REPORT.md` — this release: improvements, editors and their real capabilities, test results, PASS/PARTIAL/BLOCKED status, limitations
-* `docs/LEARNING_PLATFORM.md` — sitemap, architecture and feature status
-* `docs/TOOL_PLAYGROUND.md` — Playground security model, integration matrix and manual checks
-* `docs/VIDEO_RESOURCES.md` / `docs/VIDEO_VERIFICATION_REPORT.md` — video candidates, player behaviour and the latest oEmbed results
-* `docs/PAID_SERVICES.md` — which services are free, optional or billed
-* `docs/QA_REPORT.md` — what was and was not verified, with the requirement completion matrix
-* `docs/SUPABASE_E2E_REPORT.md` — the 22 live classroom journeys and how to run them
-* `docs/RELEASE_HANDOVER.md` — release status and the lecturer acceptance checklist
-* `docs/FRESH_DEPLOYMENT.md` — clean GitHub, Supabase and Vercel deployment runbook
-* `docs/PREMIUM_RELEASE_REPORT.md` — premium release: audit, bug fixes, features, tests, limitations
-* `docs/SETUP_SUPABASE.md` — fresh and existing database setup (migrations 0001–0016)
-* `docs/VIDEO_PRODUCTION.md` — how original video lessons are scripted, rendered, verified, hosted, imported and published
-* `docs/QA_REPORT.md` — commands actually run and their outcomes
-* `docs/TRACEABILITY.md` — lecturer requirement → page/component/data/test
-* `docs/VIDEO_RESOURCES.md` — curated video catalogue with verification and attribution
+| <img src="public/developers/nay-paing-oo.jpg" alt="Portrait of Nay Paing Oo" width="130" /> | <img src="public/developers/mohammad-saiful-islam.jpg" alt="Portrait of Mohammad Saiful Islam" width="130" /> | <img src="public/developers/khin-pwint-yati-maung.jpg" alt="Portrait of Khin Pwint Yati Maung" width="130" /> |
+| :---: | :---: | :---: |
+| **Nay Paing Oo** | **Mohammad Saiful Islam** | **Khin Pwint Yati Maung** |
+| Role: _To be added_ | Role: _To be added_ | Role: _To be added_ |
+| GitHub: _To be added_ | GitHub: _To be added_ | GitHub: _To be added_ |
+
+### Contribution summary
+
+| Member | Main contributions | Features or files |
+| --- | --- | --- |
+| **Nay Paing Oo** | _To be added_ | _To be added_ |
+| **Mohammad Saiful Islam** | _To be added_ | _To be added_ |
+| **Khin Pwint Yati Maung** | _To be added_ | _To be added_ |
+
+### Team workflow
+
+1. Create a branch from `main`, for example `feature/quiz-results`.
+2. Make your change, then run `npm run lint`, `npm run typecheck` and `npm test`.
+3. Open a pull request and ask another member to review it.
+4. Merge when all GitHub checks pass. Vercel then updates the live site.
+
+## 📄 License
+
+No open-source license has been added yet, so all rights are reserved by the team. Please ask before reusing this code.
+
+---
+
+<div align="center">
+
+Made with ❤️ for students who want to understand what they build.
+
+[⬆ Back to top](#stackveya)
+
+</div>
