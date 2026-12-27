@@ -56,8 +56,8 @@ export default function RequirementsWorkspace({ initialSection = "scope" }: { in
         <button type="button" onClick={clearAll} className="btn-tertiary !py-2 text-sm"><Trash2 size={15} aria-hidden="true" />Clear all</button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[230px_1fr]">
-        <nav aria-label="Requirements sections" className="rounded-2xl border border-sand bg-surface p-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[230px_1fr]">
+        <nav aria-label="Requirements sections" className="min-w-0 rounded-2xl border border-sand bg-surface p-2">
           <ol className="flex gap-1 overflow-x-auto lg:flex-col">
             {sectionOrder.map((s, i) => (
               <li key={s} className="shrink-0">

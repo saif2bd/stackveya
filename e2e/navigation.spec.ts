@@ -54,7 +54,8 @@ test("About: Meet the Developers in the required order, with photos and universi
     await expect(card.getByRole("link", { name: emails[i] })).toHaveAttribute("href", `mailto:${emails[i]}`);
     const img = card.getByRole("img", { name: `Portrait of ${names[i]}` });
     await expect(img).toBeVisible();
-    expect(await img.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await img.scrollIntoViewIfNeeded(); // lazy-loaded: wait for the photo itself
+    await expect.poll(() => img.evaluate(el => (el as HTMLImageElement).naturalWidth), { timeout: 15000 }).toBeGreaterThan(0);
   }
   await expect(page.getByText("gmail.com")).toHaveCount(0); // personal addresses stay hidden until confirmed
   // Equal three-column layout on desktop, stacked on phones

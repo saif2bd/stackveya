@@ -1,7 +1,7 @@
 "use client";
 
 import { editorLabel } from "@/lib/codemirror-a11y";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -61,7 +61,8 @@ export default function CodeWorkspace({ initialTemplate = "first-page" }: { init
   }, [autoRun, run]);
 
   // Console messages from the sandboxed preview. Only accept messages from our iframe with the current token.
-  useEffect(() => {
+  // Layout effect: listen before the new iframe can post, or Safari drops the first messages.
+  useLayoutEffect(() => {
     function onMessage(event: MessageEvent) {
       const data = event.data as { __stackveya?: string; level?: LogLine["level"]; args?: string[] };
       if (event.source !== frame.current?.contentWindow || !data || data.__stackveya !== runDoc.token) return;

@@ -9,6 +9,7 @@ for (const width of widths) {
     for (const path of pages) {
       const res = await page.goto(path);
       expect(res?.status(), path).toBeLessThan(400);
+      await expect(page.getByRole("status").filter({ hasText: /^Loading / })).toHaveCount(0, { timeout: 15000 }); // measure the real tool, not its loading box
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${path} overflows by ${overflow}px at ${width}`).toBeLessThanOrEqual(0);
     }

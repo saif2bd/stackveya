@@ -102,7 +102,7 @@ test("StackBlitz starter opens in the live editor (needs internet)", async ({ pa
   const popup = context.waitForEvent("page");
   await page.getByTestId("starter-js-dom").getByRole("button", { name: /Open in StackBlitz/ }).click();
   const sb = await popup;
-  await sb.waitForURL(/stackblitz\.com\/edit\//, { timeout: 60000 });
+  await sb.waitForURL(/stackblitz\.com\/(edit\/|run\?file=)/, { timeout: 60000 }); // StackBlitz now keeps new projects on /run
   await expect(sb.getByText("index.js").first()).toBeVisible({ timeout: 60000 });
   await page.getByTestId("starter-html-css-card").getByRole("button", { name: /Load editor here/ }).click();
   const frame = page.frameLocator('iframe[name="stackblitz-html-css-card"]');
