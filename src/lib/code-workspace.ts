@@ -31,11 +31,14 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const safeScript = (js: string) => js.replace(/<\/script/gi, "<\\/script");
 const safeStyle = (css: string) => css.replace(/<\/style/gi, "<\\/style");
 
+/** Safari reports only "Script error." for code inside a sandboxed frame. */
+export const HIDDEN_ERROR = "An error stopped your script. This browser hides the details. Open this page in Chrome, Edge or Firefox to see them.";
+
 export function consoleBridge(token: string) {
   return `<script>(function(){var t=${JSON.stringify(token)};function f(a){try{if(a instanceof Error)return a.name+': '+a.message;return typeof a==='object'?JSON.stringify(a):String(a)}catch(e){return String(a)}}
 function send(l,args){try{parent.postMessage({__stackveya:t,level:l,args:Array.prototype.map.call(args,f)},'*')}catch(e){}}
 ['log','info','warn','error'].forEach(function(l){var o=console[l];console[l]=function(){send(l,arguments);o.apply(console,arguments)}});
-window.addEventListener('error',function(e){send('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});
+window.addEventListener('error',function(e){send('error',[/^Script error\\.?$/.test(e.message)?${JSON.stringify(HIDDEN_ERROR)}:e.message+(e.lineno?' (line '+e.lineno+')':'')])});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;send('error',['Unhandled promise rejection: '+(r&&r.message?r.message:String(r))])});})();<\/script>`;
 }
 

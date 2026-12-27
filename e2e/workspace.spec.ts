@@ -28,7 +28,7 @@ test("code editor: live sandboxed preview, console, errors, isolation", async ({
   const consoleOut = page.getByTestId("console");
   await expect(consoleOut).toContainText("hello from test");
   await expect(consoleOut).toContainText("blocked: SecurityError"); // opaque origin: no access to StackVeya's page
-  await expect(consoleOut).toContainText(/missingFunction is not defined|Can't find variable: missingFunction/);
+  await expect(consoleOut).toContainText(/missingFunction is not defined|An error stopped your script/);
 
   await ws.getByRole("button", { name: "Mobile" }).click();
   await expect(frame).toHaveCSS("width", "390px");

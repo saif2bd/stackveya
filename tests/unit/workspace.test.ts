@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPreviewDocument, codeTemplates, languageOf, PREVIEW_SANDBOX, validateFileName } from "@/lib/code-workspace";
+import { buildPreviewDocument, codeTemplates, consoleBridge, HIDDEN_ERROR, languageOf, PREVIEW_SANDBOX, validateFileName } from "@/lib/code-workspace";
 import { diagramKinds, diagramTemplates, historyInit, historyPush, historyRedo, historyUndo, mermaidTypeOf, sanitizeDiagram, validateMermaid, withAutoHandles } from "@/lib/diagram";
 import { artifactInputSchema, artifactToolInfo, artifactTools, MAX_ARTIFACT_BYTES } from "@/lib/artifacts";
 import { buildSrs, coverage, csvCell, emptyDoc, exampleDoc, newRow, nextId, riskLevel, riskScore, sanitizeRequirementsDoc, setPriority, toCsv } from "@/lib/requirements";
@@ -273,5 +273,20 @@ describe("site search", async () => {
     expect(searchIndex(index, "react zzzz")).toEqual([]);
     expect(searchIndex(index, "   ")).toEqual([]);
     expect(() => searchIndex(index, "c++ (.*")).not.toThrow();
+  });
+});
+
+describe("preview console bridge", () => {
+  it("explains errors whose details the browser hides, and keeps the others", () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const sent: string[] = [];
+    const js = consoleBridge("t").replace(/^<script>|<\/script>$/g, "");
+    new Function("window", "parent", "console", js)(
+      { addEventListener: (name: string, fn: (e: unknown) => void) => { handlers[name] = fn; } },
+      { postMessage: (m: { args: string[] }) => { sent.push(m.args[0]); } }, {},
+    );
+    handlers.error({ message: "Script error.", lineno: 0 });
+    handlers.error({ message: "x is not defined", lineno: 3 });
+    expect(sent).toEqual([HIDDEN_ERROR, "x is not defined (line 3)"]);
   });
 });

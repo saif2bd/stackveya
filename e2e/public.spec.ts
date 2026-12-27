@@ -14,10 +14,12 @@ test("all ten learning stage pages open", async ({ page }) => {
   }
 });
 
-test("stage tabs: keyboard, deep links and old anchors", async ({ page }) => {
+test("stage tabs: old anchors open the right tab", async ({ page }) => {
   await page.goto("/learning-path/frontend-development#quiz"); // old table-of-contents anchor
   await expect(page.getByRole("heading", { name: "Knowledge check" })).toBeVisible();
-  await page.goto("about:blank"); // a fresh load, not a same-page hash change
+});
+
+test("stage tabs: keyboard and deep links", async ({ page }) => {
   await page.goto("/learning-path/frontend-development");
   const understand = page.getByRole("tab", { name: "Understand" });
   await expect(understand).toHaveAttribute("aria-selected", "true");

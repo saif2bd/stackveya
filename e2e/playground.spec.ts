@@ -106,7 +106,7 @@ test("StackBlitz starter opens in the live editor (needs internet)", async ({ pa
   await expect(sb.getByText("index.js").first()).toBeVisible({ timeout: 60000 });
   await page.getByTestId("starter-html-css-card").getByRole("button", { name: /Load editor here/ }).click();
   const frame = page.frameLocator('iframe[name="stackblitz-html-css-card"]');
-  await expect(frame.getByText("index.html").first()).toBeVisible({ timeout: 60000 });
+  await expect(frame.getByText("index.html").filter({ visible: true }).first()).toBeVisible({ timeout: 60000 });
 });
 
 test("tool library access filters and Try this tool card", async ({ page }) => {
