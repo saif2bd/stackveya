@@ -97,14 +97,27 @@ Many students can generate a website with AI but cannot explain how it works. St
 
 ```mermaid
 flowchart LR
-    U["Student or lecturer"] --> W["Next.js app on Vercel"]
-    W --> A["Supabase Auth"]
-    W --> D[("PostgreSQL with Row Level Security")]
-    W --> S["Supabase Storage: videos and evidence"]
-    W -. optional .-> O["OpenAI"]
+    B["Browser<br/>pages and studios"]
+    N["Next.js app<br/>on Vercel"]
+    A["Supabase Auth<br/>sign-in"]
+    D[("Supabase PostgreSQL<br/>projects, classes, progress")]
+    S["Supabase Storage<br/>videos and evidence"]
+    O["OpenAI<br/>optional"]
+
+    B <--> N
+    N --> A
+    N --> D
+    N -- "creates temporary links" --> S
+    B <-- "uploads and plays files" --> S
+    N -.-> O
 ```
 
-Code that students write in the studios runs only in their own browser, never on the StackVeya server.
+1. **Pages and actions:** the browser talks to the Next.js app on Vercel. The app checks who is signed in with Supabase Auth.
+2. **Data:** the app reads and saves data in PostgreSQL. Row Level Security rules decide which rows each user can see or change.
+3. **Files:** the app creates temporary links. The browser then uploads evidence and plays lesson videos directly from Supabase Storage.
+4. **AI:** only the server can contact OpenAI, and only when a key is set. Without a key, the built-in study guide still works.
+
+Code written in the built-in studios runs only in the student's browser, never on the StackVeya server. StackBlitz starters are different: they open and run on StackBlitz.
 
 ## 🚀 Quick start
 
